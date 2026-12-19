@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
-import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor, HttpErrorResponse } from '@angular/common/http';
+import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor, HttpErrorResponse, HttpContextToken } from '@angular/common/http';
 import { Observable, catchError, finalize, throwError } from 'rxjs';
 import { LoadingService } from 'src/app/shared/services/loading.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router } from '@angular/router';
 import { AccountService } from 'src/app/shared/services/account.service';
 import { I18nService } from 'src/app/shared/services/i18n.service';
+
+export const SKIP_ERROR_SNACKBAR = new HttpContextToken(() => false);
 
 @Injectable()
 export class LoadingInterceptor implements HttpInterceptor {
@@ -33,8 +35,10 @@ export class LoadingInterceptor implements HttpInterceptor {
         }
       }),
       catchError((err: HttpErrorResponse) => {
-        const message = this.getErrorMessage(err);
-        this.alertService.openSnackBar(message, this.i18nService.translate('http.closeAction'));
+        if (err.status === 401 || !request.context.get(SKIP_ERROR_SNACKBAR)) {
+          const message = this.getErrorMessage(err);
+          this.alertService.openSnackBar(message, this.i18nService.translate('http.closeAction'));
+        }
         if (err.status === 401) {
           this.accountService.logout();
           this.router.navigateByUrl(`/account/login?returnUrl=${this.router.url}`);

@@ -1,6 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, retry } from 'rxjs';
+import { SKIP_ERROR_SNACKBAR } from 'src/app/core/interceptors/loading.interceptor';
 import { RecipeModel } from 'src/app/shared/models/recipe.model';
 import { environment } from 'src/environments/environment';
 
@@ -121,6 +122,7 @@ export class RecipesService {
 
   upsertRecipe(formData: FormData){
     return this.http.post(environment.apiUrl + "Recipes/UpsertWithImage", formData, {
+      context: new HttpContext().set(SKIP_ERROR_SNACKBAR, true),
       reportProgress: true,
       observe: 'events'
     });

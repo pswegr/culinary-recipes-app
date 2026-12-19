@@ -1,12 +1,10 @@
 import { HttpEventType } from '@angular/common/http';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, throwError } from 'rxjs';
-import { catchError, filter, finalize, map, tap } from 'rxjs/operators';
-import { IngredientModel } from 'src/app/shared/models/igredient.model';
+import { Observable } from 'rxjs';
+import { filter, finalize, map, tap } from 'rxjs/operators';
 import { RecipeModel } from 'src/app/shared/models/recipe.model';
 import { RecipesService } from 'src/app/shared/services/recipes.service';
-import { I18nService } from 'src/app/shared/services/i18n.service';
 
 interface UpsertRecipeState {
   recipe: RecipeModel;
@@ -49,7 +47,6 @@ const DRAFT_VERSION = 1;
 @Injectable()
 export class UpsertRecipeStore {
   private readonly recipesService = inject(RecipesService);
-  private readonly i18nService = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly draftKey = signal<string | null>(null);
@@ -89,10 +86,12 @@ export class UpsertRecipeStore {
   init(recipeId: string | null): void {
     this.categoryFilter.set('');
     const draftKey = this.buildDraftKey(recipeId);
+    const draft = this.loadDraft(draftKey);
     this.draftKey.set(draftKey);
     this.persistDraftEnabled.set(true);
     this.state.update(state => ({
       ...state,
+      recipe: draft ? this.cloneRecipe({ ...draft.recipe, id: recipeId ?? '' }) : createEmptyRecipe(),
       photoFile: null,
       originalRecipe: null,
       uploadProgress: null,
@@ -102,21 +101,8 @@ export class UpsertRecipeStore {
     this.loadCategories();
     this.loadTags();
 
-    const draft = this.loadDraft(draftKey);
-    if (draft) {
-      this.state.update(state => ({
-        ...state,
-        recipe: draft.recipe
-      }));
-    }
-
     if (recipeId) {
       this.loadRecipe(recipeId, !draft);
-      return;
-    }
-
-    if (!draft) {
-      this.resetRecipe();
     }
   }
 
@@ -140,58 +126,15 @@ export class UpsertRecipeStore {
   }
 
   setInstructions(instructions: string[]): void {
-    this.state.update(state => ({
-      ...state,
-      recipe: {
-        ...state.recipe,
-        instructions: [...instructions]
-      }
-    }));
-    this.persistDraft();
-  }
-
-  addInstruction(instruction: string): void {
-    this.state.update(state => ({
-      ...state,
-      recipe: {
-        ...state.recipe,
-        instructions: [...state.recipe.instructions, instruction]
-      }
-    }));
-    this.persistDraft();
+    this.updateRecipeField('instructions', instructions);
   }
 
   removeInstruction(index: number): void {
-    this.state.update(state => ({
-      ...state,
-      recipe: {
-        ...state.recipe,
-        instructions: state.recipe.instructions.filter((_, i) => i !== index)
-      }
-    }));
-    this.persistDraft();
-  }
-
-  addIngredient(ingredient: IngredientModel): void {
-    this.state.update(state => ({
-      ...state,
-      recipe: {
-        ...state.recipe,
-        ingredients: [...state.recipe.ingredients, { ...ingredient }]
-      }
-    }));
-    this.persistDraft();
+    this.setInstructions(this.recipe().instructions.filter((_, i) => i !== index));
   }
 
   removeIngredient(index: number): void {
-    this.state.update(state => ({
-      ...state,
-      recipe: {
-        ...state.recipe,
-        ingredients: state.recipe.ingredients.filter((_, i) => i !== index)
-      }
-    }));
-    this.persistDraft();
+    this.updateRecipeField('ingredients', this.recipe().ingredients.filter((_, i) => i !== index));
   }
 
   addTag(tag: string): void {
@@ -268,13 +211,6 @@ export class UpsertRecipeStore {
         this.clearDraft();
         return void 0;
       }),
-      catchError((error) => {
-        this.state.update(state => ({
-          ...state,
-          error: this.i18nService.translate('recipes.errors.failedSaveRecipe')
-        }));
-        return throwError(() => error);
-      }),
       finalize(() => {
         this.state.update(state => ({
           ...state,
@@ -299,7 +235,7 @@ export class UpsertRecipeStore {
         error: () => {
           this.state.update(state => ({
             ...state,
-            error: this.i18nService.translate('recipes.errors.failedLoadCategories')
+            error: 'recipes.errors.failedLoadCategories'
           }));
         }
       });
@@ -319,7 +255,7 @@ export class UpsertRecipeStore {
         error: () => {
           this.state.update(state => ({
             ...state,
-            error: this.i18nService.translate('recipes.errors.failedLoadTags')
+            error: 'recipes.errors.failedLoadTags'
           }));
         }
       });
@@ -358,7 +294,7 @@ export class UpsertRecipeStore {
         error: () => {
           this.state.update(state => ({
             ...state,
-            error: this.i18nService.translate('recipes.errors.failedLoadRecipe')
+            error: 'recipes.errors.failedLoadRecipe'
           }));
         }
       });
@@ -375,7 +311,17 @@ export class UpsertRecipeStore {
   }
 
   private cloneRecipe(recipe: RecipeModel): RecipeModel {
-    return JSON.parse(JSON.stringify(recipe)) as RecipeModel;
+    // Older drafts and recipes may contain blank rows. Keep them editable so users can fix them.
+    return {
+      ...recipe,
+      ingredients: (recipe.ingredients ?? []).map(item => ({
+        name: item?.name ?? '',
+        quantity: item?.quantity ?? '',
+        unit: item?.unit ?? ''
+      })),
+      instructions: (recipe.instructions ?? []).map(step => step ?? ''),
+      tags: [...(recipe.tags ?? [])]
+    };
   }
 
   private persistDraft(): void {

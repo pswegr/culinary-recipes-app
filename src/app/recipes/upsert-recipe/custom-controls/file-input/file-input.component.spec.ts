@@ -1,4 +1,6 @@
+import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { SharedModule } from 'src/app/shared/shared.module';
 
 import { FileInputComponent } from './file-input.component';
 
@@ -8,7 +10,9 @@ describe('FileInputComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [FileInputComponent]
+      declarations: [FileInputComponent],
+      imports: [SharedModule],
+      providers: [provideHttpClient()]
     });
     fixture = TestBed.createComponent(FileInputComponent);
     component = fixture.componentInstance;

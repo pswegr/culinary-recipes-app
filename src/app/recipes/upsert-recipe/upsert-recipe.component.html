@@ -1,47 +1,48 @@
 <ng-container *ngIf="!isLoading(); else formLoading">
   <div class="r-header">
-    <h2 class="r-heading-secondary">{{ 'recipes.upsert.headingAdd' | t }}</h2>
+    <h2 class="r-heading-secondary">{{ (recipeId ? 'recipes.upsert.headingEdit' : 'recipes.upsert.headingAdd') | t }}</h2>
     <div class="r-header-actions">
-      <button mat-stroked-button color="warn" (click)="revertChanges()">
+      <button mat-stroked-button color="warn" [disabled]="editorDisabled" (click)="revertChanges()">
         <mat-icon>undo</mat-icon>
           {{ recipeId ? ('common.revert' | t) : ('common.clear' | t) }}
       </button>
-      <button mat-button color="primary" [disabled]="!(!disableSafe || recipeId)" (click)="save()">
+      <button mat-button color="primary" [disabled]="editorDisabled" (click)="save()">
         <mat-icon>save</mat-icon>
           {{ 'common.save' | t }}
       </button>
     </div>
   </div>
-  <mat-stepper class="r-stepper" linear="false" [orientation]="(stepperOrientation | async) ?? 'horizontal'" #stepper (selectionChange)="checkCompletion()" >
-    <mat-step>
-      <form class="r-form-recipes-data">
+  <p *ngIf="saveError || loadError() as error" class="r-error r-save-error" role="alert">{{ error | t }}</p>
+  <mat-stepper class="r-stepper" [attr.inert]="editorDisabled ? '' : null" [orientation]="(stepperOrientation | async) ?? 'horizontal'" #stepper>
+    <mat-step [stepControl]="detailsForm.form" [hasError]="!!(detailsForm.invalid && detailsForm.touched)">
+      <form #detailsForm="ngForm" class="r-form-recipes-data" (ngSubmit)="next()">
         <ng-template matStepLabel>{{ 'recipes.upsert.fillOutRecipeData' | t }}</ng-template>
-        <mat-form-field class="r-full-width">
+        <mat-form-field subscriptSizing="dynamic" class="r-full-width">
           <mat-label>{{ 'common.title' | t }}</mat-label>
-          <input matInput [placeholder]="'recipes.upsert.titlePlaceholder' | t" [ngModel]="recipe().title" (ngModelChange)="updateRecipeField('title', $event)" name="title">
+          <input matInput [placeholder]="'recipes.upsert.titlePlaceholder' | t" [ngModel]="recipe().title" (ngModelChange)="updateRecipeField('title', $event)" required [pattern]="nonBlank" name="title">
+          <mat-error>{{ 'recipes.upsert.validation.title' | t }}</mat-error>
         </mat-form-field>
-        <mat-form-field class="r-full-width">
+        <mat-form-field subscriptSizing="dynamic" class="r-full-width">
           <mat-label>{{ 'common.description' | t }}</mat-label>
-          <textarea matInput [placeholder]="'recipes.upsert.descriptionPlaceholder' | t" [ngModel]="recipe().description" (ngModelChange)="updateRecipeField('description', $event)" name="description"></textarea>
+          <textarea matInput [placeholder]="'recipes.upsert.descriptionPlaceholder' | t" [ngModel]="recipe().description" (ngModelChange)="updateRecipeField('description', $event)" required [pattern]="nonBlank" name="description"></textarea>
+          <mat-error>{{ 'recipes.upsert.validation.description' | t }}</mat-error>
         </mat-form-field>
-        <mat-form-field class="r-full-width">
-          <mat-label>{{ 'recipes.labels.servings' | t }}</mat-label>
-          <input type="number" matInput [placeholder]="'recipes.upsert.servingsPlaceholder' | t" [ngModel]="recipe().servings" (ngModelChange)="updateRecipeField('servings', $event)" name="servings">
-        </mat-form-field>
-        <mat-form-field class="r-full-width">
-          <mat-label>{{ 'recipes.labels.cookingTime' | t }}</mat-label>
-          <input type="number" matInput [placeholder]="'recipes.upsert.cookingTimePlaceholder' | t" [ngModel]="recipe().cookingTime" (ngModelChange)="updateRecipeField('cookingTime', $event)" name="cookingTime">
-        </mat-form-field>
-        <mat-form-field class="r-full-width">
-          <mat-label>{{ 'recipes.labels.preparationTime' | t }}</mat-label>
-          <input type="number" matInput [placeholder]="'recipes.upsert.preparationTimePlaceholder' | t" [ngModel]="recipe().preparationTime" (ngModelChange)="updateRecipeField('preparationTime', $event)" name="preparationTime">
+        <mat-form-field *ngFor="let field of numericFields" subscriptSizing="dynamic" class="r-full-width">
+          <mat-label>{{ 'recipes.labels.' + field.name | t }}</mat-label>
+          <input type="number" matInput #numberInput="ngModel" [name]="field.name"
+            [placeholder]="'recipes.upsert.' + field.name + 'Placeholder' | t"
+            [ngModel]="recipe()[field.name]" (ngModelChange)="updateRecipeField(field.name, $event)"
+            required [min]="field.min" [max]="maxInteger" step="1" pattern="[0-9]+">
+          <mat-error>
+            {{ 'recipes.upsert.validation.' + (numberInput.hasError('max') ? 'maxInteger' : field.name) | t : { max: maxInteger } }}
+          </mat-error>
         </mat-form-field>
         <div class="r-stepper-footer">
-          <button mat-button matStepperNext>{{ 'common.next' | t }}</button>
+          <button mat-button type="submit">{{ 'common.next' | t }}</button>
         </div>
       </form>
     </mat-step>
-    <mat-step>
+    <mat-step [completed]="!ingredientError" [hasError]="checkIngredients && !!ingredientError">
       <ng-template matStepLabel>{{ 'recipes.upsert.ingredientStep' | t }}</ng-template>
       <div class="r-ingredients">
         <div class="r-ingredients-list">
@@ -50,78 +51,97 @@
                 {{item.name}} - {{item.quantity}} {{item.unit}}
               </div>
               <div class="r-item-action-buttons">
-                <button mat-mini-fab class="recipe-mat-fab-secondary" (click)="deleteIngredient(i)" [matTooltip]="'recipes.upsert.deleteIngredientTooltip' | t">
+                <button mat-mini-fab class="recipe-mat-fab-secondary" [disabled]="editingIngredient !== null" (click)="deleteIngredient(i)" [matTooltip]="'recipes.upsert.deleteIngredientTooltip' | t">
                   <mat-icon>delete</mat-icon>
                 </button>
-                <button mat-mini-fab color="primary" (click)="editIngredient(i)" [matTooltip]="'recipes.upsert.editIngredientTooltip' | t">
+                <button mat-mini-fab color="primary" [disabled]="pendingIngredient" (click)="editIngredient(i)" [matTooltip]="'recipes.upsert.editIngredientTooltip' | t">
                   <mat-icon>edit</mat-icon>
                 </button>
               </div>
           </div>
         </div>
-        <div class="r-grid-3-columns">
-          <mat-form-field class="r-full-width r-new-instruction">
+        <div class="r-grid-3-columns" [formGroup]="ingredient" (keydown.enter)="$event.preventDefault(); addNewIngredient()">
+          <mat-form-field subscriptSizing="dynamic" class="r-full-width r-new-instruction">
             <mat-label>{{ 'common.ingredient' | t }}</mat-label>
-            <textarea matInput [placeholder]="'recipes.upsert.ingredientPlaceholder' | t" [(ngModel)]="newIngredient.name" (keyup.enter)="addNewIngrdient()" name="newInstructions.name"></textarea>
+            <input matInput [placeholder]="'recipes.upsert.ingredientPlaceholder' | t" formControlName="name" [errorStateMatcher]="itemErrorMatcher">
+            <mat-error>{{ 'recipes.upsert.validation.ingredientName' | t }}</mat-error>
           </mat-form-field>
-          <mat-form-field class="r-full-width r-new-instruction">
+          <mat-form-field subscriptSizing="dynamic" class="r-full-width r-new-instruction">
             <mat-label>{{ 'common.quantity' | t }}</mat-label>
-            <textarea matInput [placeholder]="'recipes.upsert.quantityPlaceholder' | t" [(ngModel)]="newIngredient.quantity" (keyup.enter)="addNewIngrdient()" name="newInstructions.quantity"></textarea>
+            <input matInput [placeholder]="'recipes.upsert.quantityPlaceholder' | t" formControlName="quantity" [errorStateMatcher]="itemErrorMatcher">
+            <mat-error>{{ 'recipes.upsert.validation.ingredientQuantity' | t }}</mat-error>
           </mat-form-field>
-          <mat-form-field class="r-full-width r-new-instruction">
+          <mat-form-field subscriptSizing="dynamic" class="r-full-width r-new-instruction">
             <mat-label>{{ 'common.unit' | t }}</mat-label>
-            <textarea matInput [placeholder]="'recipes.upsert.unitPlaceholder' | t" [(ngModel)]="newIngredient.unit" (keyup.enter)="addNewIngrdient()" name="newInstructions.unit"></textarea>
+            <input matInput [placeholder]="'recipes.upsert.unitPlaceholder' | t" formControlName="unit">
           </mat-form-field>
         </div>
-        <button mat-fab extended class="recipe-mat-btn-tertiary" (click)="addNewIngrdient()" (keyup.enter)="addNewIngrdient()">
-          <mat-icon>add</mat-icon>
-          {{ 'recipes.upsert.addIngredient' | t }}
-        </button>
+        <p *ngIf="checkIngredients && ingredientError as error" class="r-error" role="alert">{{ error | t }}</p>
+        <div class="r-item-action-buttons">
+          <button *ngIf="pendingIngredient || ingredient.dirty" mat-button (click)="cancelIngredient()">
+            {{ 'recipes.upsert.cancel' | t }}
+          </button>
+          <button mat-fab extended class="recipe-mat-btn-tertiary" (click)="addNewIngredient()">
+            <mat-icon>{{ editingIngredient !== null ? 'check' : 'add' }}</mat-icon>
+            {{ (editingIngredient !== null ? 'recipes.upsert.updateIngredient' : 'recipes.upsert.addIngredient') | t }}
+          </button>
+        </div>
         <div class="r-stepper-footer">
           <button mat-button matStepperPrevious>{{ 'common.back' | t }}</button>
-          <button mat-button matStepperNext>{{ 'common.next' | t }}</button>
+          <button mat-button type="button" (click)="next()">{{ 'common.next' | t }}</button>
         </div>
       </div>
     </mat-step>
-    <mat-step>
-      <form class="r-form-recipes-data-instructions  r-overflow-auto">
+    <mat-step [completed]="!instructionError" [hasError]="checkInstructions && !!instructionError">
+      <div class="r-form-recipes-data-instructions r-overflow-auto">
         <ng-template matStepLabel>{{ 'recipes.upsert.fillOutInstructions' | t }}</ng-template>
-        <div cdkDropList cdkDropListLockAxis="y" [cdkDropListAutoScrollStep]="16" class="r-list" [ngClass]="{'r-dark':isDarkMode, 'r-light': !isDarkMode }" (cdkDropListDropped)="drop($event)">
-          <div class="r-box" [ngClass]="{'r-dark':isDarkMode, 'r-light': !isDarkMode }" [attr.data-drag-data]="instruction" *ngFor="let instruction of recipe().instructions; let i= index; trackBy:trackByFn" cdkDrag cdkDragLockAxis="y">
+        <div cdkDropList [cdkDropListDisabled]="editingInstruction !== null" cdkDropListLockAxis="y" [cdkDropListAutoScrollStep]="16" class="r-list" [ngClass]="{'r-dark':isDarkMode(), 'r-light': !isDarkMode() }" (cdkDropListDropped)="drop($event)">
+          <div class="r-box" [ngClass]="{'r-dark':isDarkMode(), 'r-light': !isDarkMode() }" [attr.data-drag-data]="instruction" *ngFor="let instruction of recipe().instructions; let i= index; trackBy:trackByFn" cdkDrag cdkDragLockAxis="y">
             <button mat-icon-button type="button" class="r-drag-handle" cdkDragHandle [attr.aria-label]="'recipes.upsert.reorderInstruction' | t" [matTooltip]="'recipes.upsert.reorderInstruction' | t">
               <mat-icon>drag_indicator</mat-icon>
             </button>
             <span class="r-instruction-text">{{instruction}}</span>
             <div class="r-item-action-buttons">
-              <button mat-mini-fab class="recipe-mat-fab-secondary" (click)="deleteInstruction(i)" [matTooltip]="'recipes.upsert.deleteInstructionTooltip' | t">
+              <button mat-mini-fab class="recipe-mat-fab-secondary" [disabled]="editingInstruction !== null" (click)="deleteInstruction(i)" [matTooltip]="'recipes.upsert.deleteInstructionTooltip' | t">
                 <mat-icon>delete</mat-icon>
               </button>
-              <button mat-mini-fab (click)="editInstruction(i)" [matTooltip]="'recipes.upsert.editInstructionTooltip' | t">
+              <button mat-mini-fab [disabled]="pendingInstruction" (click)="editInstruction(i)" [matTooltip]="'recipes.upsert.editInstructionTooltip' | t">
                 <mat-icon>edit</mat-icon>
               </button> 
             </div>
           </div>
         </div>
-        <mat-form-field class="r-full-width d-new-instruction">
+        <mat-form-field subscriptSizing="dynamic" class="r-full-width d-new-instruction">
           <mat-label>{{ 'recipes.upsert.nextInstruction' | t }}</mat-label>
-          <textarea matInput [placeholder]="'recipes.upsert.instructionPlaceholder' | t" (keyup.enter)="addNewInstruction()" [(ngModel)]="newInstruction" name="newInstructions"></textarea>
+          <textarea matInput [placeholder]="'recipes.upsert.instructionPlaceholder' | t" [formControl]="instruction"
+            [errorStateMatcher]="itemErrorMatcher" [readonly]="instructionLimitReached"
+            (keydown.enter)="$event.preventDefault(); addNewInstruction()"></textarea>
+          <mat-hint *ngIf="instructionLimitReached">{{ 'recipes.upsert.validation.instructionLimit' | t : { max: maxInstructions } }}</mat-hint>
+          <mat-error>{{ 'recipes.upsert.validation.instruction' | t }}</mat-error>
         </mat-form-field>
-        <button mat-fab extended class="recipe-mat-btn-tertiary" (click)="addNewInstruction()" [disabled]="recipe().instructions.length > 10">
-          <mat-icon>add</mat-icon>
-          {{ 'recipes.upsert.addInstruction' | t }}
-        </button>
+        <p *ngIf="checkInstructions && instructionError as error" class="r-error" role="alert">{{ error | t }}</p>
+        <div class="r-item-action-buttons">
+          <button *ngIf="pendingInstruction || instruction.dirty" mat-button (click)="cancelInstruction()">
+            {{ 'recipes.upsert.cancel' | t }}
+          </button>
+          <button mat-fab extended class="recipe-mat-btn-tertiary" [disabled]="instructionLimitReached" (click)="addNewInstruction()">
+            <mat-icon>{{ editingInstruction !== null ? 'check' : 'add' }}</mat-icon>
+            {{ (editingInstruction !== null ? 'recipes.upsert.updateInstruction' : 'recipes.upsert.addInstruction') | t }}
+          </button>
+        </div>
         <div class="r-stepper-footer">
           <button mat-button matStepperPrevious>{{ 'common.back' | t }}</button>
-          <button mat-button matStepperNext>{{ 'common.next' | t }}</button>
+          <button mat-button type="button" (click)="next()">{{ 'common.next' | t }}</button>
         </div>
-      </form>
+      </div>
     </mat-step>
-    <mat-step>
+    <mat-step [stepControl]="categoryInput.control" [hasError]="!!(categoryInput.invalid && categoryInput.touched)">
       <ng-template matStepLabel>{{ 'recipes.upsert.categoryAndAddPhoto' | t }}</ng-template>
       <div class="r-form-recipes-data">
-        <mat-form-field class="r-full-width">
+        <mat-form-field subscriptSizing="dynamic" class="r-full-width">
           <mat-label>{{ 'common.category' | t }}</mat-label>
-          <input type="text" matInput [ngModel]="recipe().category" [matAutocomplete]="auto" (ngModelChange)="categoryChanged($event)">
+          <input type="text" matInput #categoryInput="ngModel" name="category" required [pattern]="nonBlank" [ngModel]="recipe().category" [matAutocomplete]="auto" (ngModelChange)="categoryChanged($event)">
+          <mat-error>{{ 'recipes.upsert.validation.category' | t }}</mat-error>
           <mat-autocomplete #auto="matAutocomplete" autoSelectActiveOption="true">
             <mat-option *ngFor="let category of filteredOptions()"
               [value]="category">
@@ -129,8 +149,8 @@
             </mat-option>
           </mat-autocomplete>
         </mat-form-field>
-        <mat-slide-toggle [ngModel]="recipe().published" (ngModelChange)="updateRecipeField('published', $event)" checked="true" class="r-slide-toggle">{{ 'recipes.upsert.published' | t }}</mat-slide-toggle>
-        <mat-form-field class="r-full-width">
+        <mat-slide-toggle [ngModel]="recipe().published" (ngModelChange)="updateRecipeField('published', $event)" class="r-slide-toggle">{{ 'recipes.upsert.published' | t }}</mat-slide-toggle>
+        <mat-form-field subscriptSizing="dynamic" class="r-full-width">
           <mat-label>{{ 'common.tags' | t }}</mat-label>
           <mat-chip-grid #chipGrid [attr.aria-label]="'recipes.upsert.tagsAria' | t">
             <mat-chip-row *ngFor="let tag of recipe().tags" (removed)="removeTag(tag)">
