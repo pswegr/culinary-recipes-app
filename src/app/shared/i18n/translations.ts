@@ -128,9 +128,7 @@ export const translations: TranslationDictionary = {
     },
     recipes: {
       discovery: {
-        eyebrow: 'Recipes with passion',
-        title: 'Good food.',
-        titleAccent: 'Made by you.',
+        withPassion: 'with passion',
         subtitle: 'Everyday recipes, made to share.',
         explore: 'Explore recipes',
         imageAlt: 'Pappardelle with roasted cherry tomatoes, basil and Parmesan',
@@ -506,9 +504,7 @@ export const translations: TranslationDictionary = {
     },
     recipes: {
       discovery: {
-        eyebrow: 'Przepisy z pasją',
-        title: 'Dobre jedzenie.',
-        titleAccent: 'Z Twojej kuchni.',
+        withPassion: 'z pasją',
         subtitle: 'Codzienne przepisy, którymi warto się dzielić.',
         explore: 'Odkryj przepisy',
         imageAlt: 'Pappardelle z pieczonymi pomidorkami koktajlowymi, bazylią i parmezanem',

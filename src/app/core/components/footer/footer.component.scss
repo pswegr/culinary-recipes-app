@@ -33,7 +33,7 @@
 
 .footer-text p {
   margin: 0;
-  color: var(--r-muted);
+  color: color-mix(in srgb, var(--r-text) 70%, var(--r-muted));
   font-size: 12px;
 }
 
@@ -42,7 +42,7 @@
   align-items: center;
   gap: 24px;
   margin-left: auto;
-  color: var(--r-muted);
+  color: var(--r-text);
   font-size: 12px;
 }
 

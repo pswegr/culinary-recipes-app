@@ -1,49 +1,46 @@
 :host { display: block; }
 
 .r-container { width: min(100% - 64px, 1280px); margin: 0 auto; padding: 48px 0 72px; }
-.r-eyebrow { display: flex; align-items: center; gap: 12px; color: var(--r-brand); font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
 .r-container:has(> .r-discovery) { padding-top: clamp(20px, 2.5vw, 36px); }
 .r-discovery {
+  --hero-angle: 105deg;
+  --hero-colors: #f7f2e8, #f1e2cd 42%, #d7b283 75%;
+  --hero-fade: transparent, rgb(0 0 0 / 50%) 24%, #000 48%;
   position: relative;
   container-type: inline-size;
   font-family: 'Inter', var(--r-font-sans);
   isolation: isolate;
   overflow: hidden;
   border-radius: var(--r-radius-xl);
-  background: color-mix(in srgb, var(--r-bg), #d09953 10%);
+  background: linear-gradient(var(--hero-angle), var(--hero-colors));
 
   &__image {
     position: absolute;
     z-index: -1;
     inset: 0 0 0 auto;
-    width: 85%;
+    width: 83%;
     height: 100%;
     object-fit: cover;
-    object-position: 45% center;
-    mask-image: linear-gradient(to right, transparent, #000 42%);
+    mask-image: linear-gradient(to right, var(--hero-fade));
   }
 
-  &__copy { width: 52%; padding: 4cqi 0 4cqi 5cqi; }
-  .r-eyebrow { gap: 9px; font-size: 11px; }
+  &__copy { width: 51%; padding: 5.75cqi 0 5.75cqi 5cqi; }
 
   h1 {
-    margin: 18px 0 16px;
+    margin: 0 0 16px;
     font-family: inherit;
-    font-size: clamp(1.75rem, 4.6cqi, 3.625rem);
+    font-size: max(1.75rem, 4.65cqi);
     font-weight: 650;
     line-height: 1.08;
-    letter-spacing: -.045em;
+    letter-spacing: -.055em;
 
-    span {
-      display: block;
-      color: var(--r-brand);
-    }
+    span { color: var(--r-brand); font-weight: 500; white-space: nowrap; }
   }
 
   p {
     margin: 0;
-    color: color-mix(in srgb, var(--r-text) 45%, var(--r-muted));
-    font-size: clamp(15px, 1.45cqi, 18px);
+    color: color-mix(in srgb, var(--r-text) 50%, var(--r-muted));
+    font-size: clamp(14px, 1.4cqi, 18px);
     text-wrap: balance;
   }
 
@@ -51,8 +48,8 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px 26px;
-    margin-top: 26px;
+    gap: 6px 26px;
+    margin-top: 28px;
 
     button, a {
       display: inline-flex;
@@ -76,20 +73,23 @@
       &:hover mat-icon { transform: translateY(2px); }
     }
 
-    a:hover { color: var(--r-brand-strong); }
+    a:hover, a mat-icon { color: var(--r-brand); }
     mat-icon { width: 19px; height: 19px; font-size: 19px; transition: transform .2s; }
   }
 }
 
 :host-context(.theme-dark) .r-discovery {
-  background: var(--r-surface);
-  &__image { mask-image: linear-gradient(to right, transparent 22%, #0002 39%, #000 57%); }
+  --r-brand: #f0cd8b;
+  --r-brand-strong: #ffe2aa;
+  --r-on-brand: #281c10;
+  --hero-colors: #1c2821, #302c21 51%, #956332 76%;
+  --hero-fade: transparent, rgb(0 0 0 / 8%) 24%, rgb(0 0 0 / 18%) 35%, rgb(0 0 0 / 50%) 47%, #000 63%;
 }
 
 .r-discovery + .r-collection { border-top: 0; }
 .r-collection { padding-top: 36px; border-top: 1px solid var(--r-border); }
 .r-collection-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
-.r-collection-heading .r-eyebrow { font-size: 9px; color: var(--r-muted); }
+.r-collection-heading .r-eyebrow { display: block; font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--r-muted); }
 .r-collection-heading h2 { margin: 7px 0 0; scroll-margin-top: 108px; font-size: 32px; font-weight: 500; line-height: 1.2; }
 .r-category { color: var(--r-muted); }
 .r-add-recipe { display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; padding: 11px 18px; border-radius: 10px; background: var(--r-brand); color: var(--r-on-brand); font-size: 12px; font-weight: 600; transition: background .2s, transform .2s; }
@@ -104,7 +104,7 @@
 .r-input::placeholder { color: var(--r-muted); }
 .r-input::-webkit-search-cancel-button { display: none; }
 .r-search-hint { margin-right: 10px; width: 23px; height: 23px; border: 1px solid var(--r-border); border-radius: 5px; color: var(--r-muted); font-size: 14px; text-align: center; }
-.r-search-caption { display: flex; align-items: center; gap: 9px; color: var(--r-muted); font-size: 11px; }
+.r-search-caption { display: flex; align-items: center; gap: 9px; color: var(--r-text); font-size: 11px; }
 .r-search-caption mat-icon { font-size: 17px; width: 17px; height: 17px; }
 .r-filter-row { display: flex; align-items: flex-start; gap: 14px; padding: 20px 0; border-bottom: 1px solid var(--r-border); }
 .r-all-filter { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex-shrink: 0; min-height: 36px; padding: 6px 14px; border: 1px solid var(--r-border); border-radius: 999px; color: var(--r-muted); background: transparent; font-size: 11px; font-weight: 600; cursor: pointer; }
@@ -128,7 +128,7 @@
 .r-skeleton-media { height: auto; aspect-ratio: 1.6; border-radius: 0; }
 .r-skeleton-card__copy { display: grid; gap: 20px; padding: 24px; }
 @media (max-width: 1050px) {
-  .r-discovery__image { width: 80%; }
+  .r-discovery__image { width: 79%; }
   .r-discovery__actions {
     gap: 6px 16px;
     margin-top: 20px;
@@ -143,28 +143,24 @@
   .r-search-caption { display: none; }
   .r-content { gap: 18px; }
 }
-@media (max-width: 600px) {
+@media (max-width: 700px) {
   .r-discovery {
+    --hero-angle: 10deg;
     border-radius: var(--r-radius-lg);
     text-align: center;
 
-    &__copy { width: 100%; padding: 28px 12px calc(70cqi + 24px); }
-    .r-eyebrow, &__actions { justify-content: center; }
-    .r-eyebrow { font-size: 10px; }
-    h1 { font-size: clamp(1.75rem, 10.5cqi, 2.75rem); margin: 12px 0; }
-
-    // Turn the tabletop so the empty space stays behind the copy.
+    &__copy { width: 100%; padding: min(63cqi, 350px) 14px 32px; }
+    &__actions { justify-content: center; }
+    h1 { font-size: clamp(1.625rem, 9.5cqi, 2.75rem); margin-bottom: 12px; }
     &__image {
-      inset: auto 0 0;
       width: 100%;
-      height: 100cqi;
-      transform: rotate(90deg);
-      object-position: 48% center;
-      mask-image: linear-gradient(to right, transparent 12%, #000 38%);
+      height: min(67cqi, 375px);
+      object-position: 96% center;
+      mask-image:
+        linear-gradient(to right, rgb(0 0 0 / 50%), #000 24%),
+        linear-gradient(to bottom, #000 44%, transparent);
+      mask-composite: intersect;
     }
-  }
-  :host-context(.theme-dark) .r-discovery__image {
-    mask-image: linear-gradient(to right, transparent 26%, #000 46%);
   }
 }
 @media (max-width: 560px) {

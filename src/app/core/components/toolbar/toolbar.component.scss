@@ -4,12 +4,9 @@
   z-index: 1000;
   display: block;
   padding-top: env(safe-area-inset-top);
-  background: linear-gradient(
-    to bottom,
-    var(--r-toolbar-top) 0%,
-    var(--r-toolbar-top) 24%,
-    var(--r-toolbar-bottom) 100%
-  );
+  background:
+    linear-gradient(to bottom, color-mix(in srgb, var(--r-bg) 36%, transparent), transparent),
+    var(--r-page-gradient) color-mix(in srgb, var(--r-bg) 80%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(1.08);
   backdrop-filter: blur(14px) saturate(1.08);
   border-bottom: 1px solid var(--r-border);

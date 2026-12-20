@@ -171,8 +171,7 @@ $light-theme: mat.define-theme((
   --r-shadow-medium: 0 12px 32px rgba(0, 0, 0, 0.18);
   --r-border: #343d36;
   --r-bg: #171c19;
-  --r-bg-1: #171c19;
-  --r-bg-2: #171c19;
+  --r-page-gradient: linear-gradient(to right, transparent 50%, rgb(130 131 97 / 32%));
   --r-surface: #202722;
   --r-surface-2: #29312b;
   --r-surface-3: #343d36;
@@ -184,8 +183,6 @@ $light-theme: mat.define-theme((
   --r-accent-strong: #ffbf9d;
   --r-on-brand: #281b14;
   --r-glass: rgba(32, 39, 34, 0.96);
-  --r-toolbar-top: rgb(23, 28, 25);
-  --r-toolbar-bottom: rgba(23, 28, 25, 0.5);
   --r-browser-chrome: #171c19;
 }
 
@@ -282,8 +279,6 @@ p {
 
   --r-border: #e2e4dc;
   --r-bg: #f8f7f3;
-  --r-bg-1: #f8f7f3;
-  --r-bg-2: #f8f7f3;
   --r-surface: #ffffff;
   --r-surface-2: #eeefe8;
   --r-surface-3: #e2e5da;
@@ -295,8 +290,6 @@ p {
   --r-accent-strong: #923d24;
   --r-on-brand: #ffffff;
   --r-glass: rgba(255, 255, 255, 0.97);
-  --r-toolbar-top: rgb(248, 247, 243);
-  --r-toolbar-bottom: rgba(248, 247, 243, 0.5);
   --r-browser-chrome: #f8f7f3;
   --r-shadow-soft: 0 3px 16px rgba(37, 45, 39, 0.035);
   --r-shadow-medium: 0 12px 32px rgba(37, 45, 39, 0.09);
@@ -587,7 +580,7 @@ p {
 }
 
 .mat-app-background {
-  background: var(--r-bg);
+  background: var(--r-page-gradient) var(--r-bg);
   color: var(--r-text);
 }
 
