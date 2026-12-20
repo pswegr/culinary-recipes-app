@@ -100,15 +100,15 @@
   }
 
   &__title {
-    --title-overlap: calc(var(--recipe-fade-midpoint) + 0.5lh);
+    --title-overlap: calc(var(--recipe-fade-midpoint) + 0.5lh - 14px);
     min-height: var(--title-overlap);
     margin: calc(-1 * var(--title-overlap)) 0 9px;
     text-shadow: 0 1px 3px var(--r-surface), 0 0 10px var(--r-surface);
-    font-family: var(--r-font-display);
+    font-family: 'Inter', var(--r-font-sans);
     font-size: 23px;
     font-weight: 600;
     line-height: 1.25;
-    letter-spacing: -0.03em;
+    letter-spacing: 0.01em;
     overflow-wrap: anywhere;
 
     a { transition: color 160ms ease; }
