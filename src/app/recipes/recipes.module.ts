@@ -10,6 +10,7 @@ import { RecipeComponent } from './recipe/recipe.component';
 import { RecipesRoutingModule } from './recipes-routing.module';
 import { NgOptimizedImage } from '@angular/common';
 import { RecipeCartComponent } from './components/recipe-cart/recipe-cart.component';
+import { RecipeFavoriteComponent } from './components/recipe-favorite/recipe-favorite.component';
 import { YourRecipesListComponent } from './recipes-list/your-recipes-list/your-recipes-list.component';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { SearchOverlayComponent } from './recipes-list/components/search-overlay/search-overlay.component';
@@ -28,6 +29,7 @@ import { MainRecipesListComponent } from './recipes-list/main-recipes-list/main-
     RecipesAllListComponent,
     RecipeComponent,
     RecipeCartComponent,
+    RecipeFavoriteComponent,
     YourRecipesListComponent,
     SearchOverlayComponent,
     FavoritesListComponent

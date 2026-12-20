@@ -1,23 +1,35 @@
-<ng-container *ngIf="recipe$ | async as recipe; else recipeLoading">
-  <app-recipe-cart [recipe]="recipe" (likeToggleClicked)="onLikeToggle($event)"></app-recipe-cart>
-</ng-container>
-<ng-template #recipeLoading>
-  <div class="r-recipe-skeleton">
-    <div class="r-recipe-skeleton-card">
-      <div class="r-skeleton r-skeleton-title"></div>
-      <div class="r-skeleton r-skeleton-subtitle"></div>
-      <div class="r-recipe-skeleton-media r-skeleton"></div>
-      <div class="r-recipe-skeleton-meta">
-        <span class="r-skeleton r-skeleton-pill" *ngFor="let _ of skeletonMeta"></span>
-      </div>
-      <div class="r-recipe-skeleton-section">
+@if (detail$ | async; as detail) {
+  @if (detail.recipe; as recipe) {
+    <app-recipe-cart [recipe]="recipe" (likeToggleClicked)="onLikeToggle($event)"></app-recipe-cart>
+  } @else {
+    <section class="recipe-error" role="status">
+      <mat-icon>cloud_off</mat-icon>
+      <h1>{{ 'recipes.errors.failedLoadRecipe' | t }}</h1>
+      <button type="button" (click)="retry()">{{ 'recipes.discovery.retry' | t }}</button>
+      <a routerLink="/recipes">{{ 'recipes.titles.recipes' | t }}</a>
+    </section>
+  }
+} @else {
+  <div class="recipe-loading" role="status" [attr.aria-label]="'common.loading' | t" aria-busy="true">
+    <div class="recipe-loading__hero" aria-hidden="true">
+      <div class="r-skeleton recipe-loading__photo"></div>
+      <div class="recipe-loading__copy">
+        <div class="r-skeleton r-skeleton-pill"></div>
+        <div class="r-skeleton r-skeleton-title"></div>
+        <div class="r-skeleton r-skeleton-line"></div>
         <div class="r-skeleton r-skeleton-line short"></div>
-        <div class="r-skeleton r-skeleton-line" *ngFor="let _ of skeletonLines"></div>
-      </div>
-      <div class="r-recipe-skeleton-section">
-        <div class="r-skeleton r-skeleton-line short"></div>
-        <div class="r-skeleton r-skeleton-line" *ngFor="let _ of skeletonLines"></div>
+        <div class="r-skeleton r-skeleton-subtitle"></div>
       </div>
     </div>
+    <div class="recipe-loading__body" aria-hidden="true">
+      @for (section of [1, 2]; track section) {
+        <div class="recipe-loading__copy">
+          <div class="r-skeleton r-skeleton-title"></div>
+          @for (line of [1, 2, 3, 4]; track line) {
+            <div class="r-skeleton r-skeleton-line"></div>
+          }
+        </div>
+      }
+    </div>
   </div>
-</ng-template>
+}

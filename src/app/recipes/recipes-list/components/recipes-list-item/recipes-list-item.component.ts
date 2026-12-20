@@ -1,4 +1,3 @@
-import { animate, state, style, transition, trigger } from '@angular/animations';
 import { Component, EventEmitter, Input, OnDestroy, Output, signal, Signal, WritableSignal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject} from 'rxjs';
@@ -10,20 +9,6 @@ import { ThemeModeService } from 'src/app/shared/services/theme-mode.service';
     selector: 'app-recipes-list-item',
     templateUrl: './recipes-list-item.component.html',
     styleUrls: ['./recipes-list-item.component.scss'],
-    animations: [
-        trigger('likeToggle', [
-            state('liked', style({
-                opacity: 1,
-                color: 'var(--r-brand)',
-            })),
-            state('unliked', style({
-                opacity: 0.8,
-                color: 'inherit',
-            })),
-            transition('liked => unliked', [animate('160ms')]),
-            transition('unliked => liked', [animate('160ms')])
-        ]),
-    ],
     standalone: false
 })
 export class RecipesListItemComponent implements OnDestroy {
@@ -53,19 +38,6 @@ export class RecipesListItemComponent implements OnDestroy {
 
   clickTagOnItem(event: string){
     this.tag.emit(event);
-  }
-
-  onLike(recipeId: string){
-    this.likeToggleClicked.emit(recipeId);
-  }
-
-  isLiked(likedByUsers: string[]) {
-    const userId = this.accountService.currentUser()?.userId;
-    if(userId) {
-      return  likedByUsers.includes(userId);
-    }
-
-    return false;
   }
 
   protected updateDisplayDetails() {

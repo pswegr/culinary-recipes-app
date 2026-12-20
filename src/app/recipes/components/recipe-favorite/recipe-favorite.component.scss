@@ -1,0 +1,26 @@
+:host {
+  display: inline-flex;
+}
+
+.favorite {
+  min-width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 11px;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 999px;
+  color: #413a30;
+  background: rgb(255 253 246 / 94%);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 7%);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 180ms ease, background 180ms ease;
+
+  .mat-icon { width: 18px; height: 18px; font-size: 18px; }
+  &:hover, &.is-liked { color: #b64d2b; background: #fff3ed; }
+  &:focus-visible { outline: 3px solid var(--r-brand); outline-offset: 4px; }
+}

@@ -6,21 +6,8 @@
         [ngSrc]="recipe.photo?.url || recipe.imageUrl || '/assets/default/meal.jpg'" [alt]="recipe.title">
     </a>
     <span class="recipe-card__category" *ngIf="recipe.category">{{ recipe.category }}</span>
-    <button class="recipe-card__favorite" type="button" *appIfAuth="true; else notAuthorized"
-      [class.is-liked]="isLiked(recipe.likedByUsers)" (click)="onLike(recipe.id)"
-      [attr.aria-label]="(isLiked(recipe.likedByUsers) ? 'recipes.actions.unlike' : 'recipes.actions.like') | t"
-      [attr.aria-pressed]="isLiked(recipe.likedByUsers)"
-      [matTooltip]="(isLiked(recipe.likedByUsers) ? 'recipes.actions.unlike' : 'recipes.actions.like') | t">
-      <mat-icon>{{ isLiked(recipe.likedByUsers) ? 'favorite' : 'favorite_border' }}</mat-icon>
-      <span>{{ recipe.likedByUsers.length }}</span>
-    </button>
-    <ng-template #notAuthorized>
-      <a class="recipe-card__favorite" routerLink="/account/login" [attr.aria-label]="'recipes.actions.like' | t"
-        [matTooltip]="'recipes.actions.like' | t">
-        <mat-icon>favorite_border</mat-icon>
-        <span>{{ recipe.likedByUsers.length }}</span>
-      </a>
-    </ng-template>
+    <app-recipe-favorite class="recipe-card__favorite" [recipe]="recipe"
+      (likeToggleClicked)="likeToggleClicked.emit($event)"></app-recipe-favorite>
   </div>
 
   <div class="recipe-card__body">

@@ -1,42 +1,56 @@
-
-.r-recipe-skeleton {
-  max-width: 1200px;
-  margin: 1.5rem auto;
-  padding: 0 1rem;
+:host {
+  display: block;
+  width: min(100% - 64px, 1280px);
+  margin: 0 auto;
+  padding: clamp(20px, 2.5vw, 36px) 0 72px;
 }
 
-.r-recipe-skeleton-card {
-  border-radius: var(--r-radius-lg);
-  border: 1px solid var(--r-border);
-  background: var(--r-surface);
-  box-shadow: var(--r-shadow-soft);
-  padding: 1.5rem;
-  display: grid;
-  gap: 1rem;
-}
-
-.r-recipe-skeleton-media {
-  height: 240px;
-  border-radius: var(--r-radius-md);
-}
-
-.r-recipe-skeleton-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.r-recipe-skeleton-section {
-  display: grid;
-  gap: 0.5rem;
-}
-
-@media screen and (max-width: 600px) {
-  .r-recipe-skeleton-card {
-    padding: 1.1rem;
+.recipe-loading {
+  &__hero {
+    display: grid;
+    grid-template-columns: 51% 49%;
+    overflow: hidden;
+    background: var(--r-surface);
+    border-radius: var(--r-radius-xl);
   }
 
-  .r-recipe-skeleton-media {
-    height: 180px;
+  &__photo {
+    grid-area: 1 / 2;
+    min-height: 380px;
+    border-radius: 0;
+  }
+
+  &__copy { display: grid; align-content: center; gap: 24px; padding: 32px; }
+  &__body { display: grid; grid-template-columns: 1fr 2fr; gap: 32px; margin-top: 36px; }
+}
+
+.recipe-error {
+  text-align: center;
+  padding: 64px 20px;
+  border: 1px dashed var(--r-border);
+  border-radius: var(--r-radius-lg);
+
+  .mat-icon { color: var(--r-brand); }
+  h1 { margin: 12px 0 24px; font-size: 26px; font-weight: 500; }
+  button, a { padding: 12px 18px; font-size: 14px; font-weight: 600; }
+  button {
+    background: var(--r-brand);
+    color: var(--r-on-brand);
+    border: 0;
+    border-radius: var(--r-radius-md);
+    cursor: pointer;
+    &:hover { background: var(--r-brand-strong); }
+  }
+  a:hover { color: var(--r-brand); }
+}
+
+@media (max-width: 760px) {
+  :host { width: calc(100% - 40px); padding-bottom: 40px; }
+
+  .recipe-loading {
+    &__hero, &__body { grid-template-columns: minmax(0, 1fr); }
+    &__hero { border-radius: var(--r-radius-lg); }
+    &__photo { grid-area: auto; width: 100%; min-height: 0; aspect-ratio: 1.65; max-height: 340px; }
+    &__copy { padding: 24px; }
   }
 }

@@ -1,84 +1,93 @@
-<div class="r-container" appResponsiveness 
-    [largeScreens]="['r-desktop']" 
-    [mediumScreens]="['r-tablet']"
-    [smallScreens]="['r-handset-poitret-mode']" 
-    [darkMode]="['r-dark-mode']">
-    <div class="r-item"  [ngStyle]="{'background-color': isDark() ? 'inherit' : (recipe.photo?.mainColor ?? '#008000') + '22' }">
-      <div class="r-header" appGradientBg="0deg" [gradientColor]="recipe.photo?.mainColor">
-        <h2 class="r-category">{{recipe.category}}</h2>
-        <h1 class="r-title" [ngStyle]="{ 'text-shadow': '1px 1px 1px ' + (recipe.photo?.mainColor ?? '#008000') }">
-          {{recipe.title}}
-        </h1>
-        <h5 class="r-description">{{recipe.description}}</h5>
-      </div>
-      <div class="r-grid-container" appResponsiveness [largeScreens]="['r-desktop']" [mediumScreens]="['r-tablet']"
-        [smallScreens]="['r-small']">
-        <div class="r-grid-item-1">
-          <img class="r-img" [ngStyle]="{'opacity': isDark() ? '0.5' : '1'}" width="200" height="150" priority
-            ngSrc="{{recipe.photo?.url || recipe.imageUrl || '/assets/default/meal.jpg'}}"
-            alt="{{recipe.title}}">
-        </div>
-        <div class="r-grid-item-2">
-          <h4>
-            {{ 'recipes.labels.preparationTime' | t }}: {{recipe.preparationTime}}
-          </h4>
-        </div>
-        <div class="r-grid-item-3">
-        </div>
-        <div class="r-grid-item-4">
-          <h4>
-            {{ 'recipes.labels.cookingTime' | t }}: {{recipe.cookingTime}}
-          </h4>
-        </div>
-        <div class="r-grid-item-5">
-          <h4>
-            {{ 'recipes.labels.servings' | t }}: {{recipe.servings}}
-          </h4>
-        </div>
-        <div class="r-grid-item-6">
-          <mat-chip-listbox>
-            <mat-chip-option (chipClick)="chipClicked($event)" appChipClick *ngFor="let tag of recipe.tags">{{tag}}</mat-chip-option>
-          </mat-chip-listbox>
-        </div>
-        <div class="r-grid-item-7 r-content" appGradientBg="270deg" [gradientColor]="recipe.photo?.mainColor">
-          <div class="r-igredients">
-            <h3>{{ 'recipes.labels.ingredients' | t }}</h3>
-            <ul class="r-ul">
-              <li class="r-li" *ngFor="let igredient of recipe.ingredients">
-                <span>{{igredient.name}}</span>
-                <span> - </span>
-                <span class="r-quantity">{{igredient.quantity}} {{igredient.unit}}</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-        <div class="r-grid-item-8 r-content" appGradientBg="90deg" [gradientColor]="recipe.photo?.mainColor">
-          <div class="r-instructions">
-            <h3>{{ 'recipes.labels.instructions' | t }}</h3>
-            <ol class="r-ol">
-              <li class="r-li" *ngFor="let instruction of recipe.instructions">
-                <span>{{instruction}}</span>
-              </li>
-            </ol>
-          </div>
-        </div>
-        <div class="r-grid-item-9">{{ 'recipes.labels.createdBy' | t }}: {{recipe.createdBy}}</div>
-      </div>
-      <div class="r-card-footer">
-        <div>
-          <button mat-button *appIfAuth="true; else notAuthorized" (click)="onLike(recipe.id)"> 
-            <mat-icon [@likeToggle]="isLiked(recipe.likedByUsers) ? 'liked' : 'unliked'" class="r-favorite"  aria-hidden="false" [attr.aria-label]="'recipes.actions.likeIconAria' | t" fontIcon="favorite"></mat-icon>
-            {{isLiked(recipe.likedByUsers)? ('recipes.actions.unlike' | t) : ('recipes.actions.like' | t)}} | {{recipe.likedByUsers.length}}
-          </button>
-          <ng-template #notAuthorized>
-            <button mat-button routerLink="/account/login">
-              <mat-icon class="r-favorite" aria-hidden="false" [attr.aria-label]="'recipes.actions.likeIconAria' | t" fontIcon="favorite"></mat-icon>
-              {{ 'recipes.actions.like' | t }}</button>
-          </ng-template>
-        </div>
-        <button class="r-add-button" mat-mini-fab routerLink="/recipes/upsert/{{recipe.id}}" [matTooltip]="'recipes.actions.editRecipeTooltip' | t" *appIfAdminOrOwner="recipe.createdBy">
+@let dish = recipe();
+<article aria-labelledby="recipe-title">
+  <header class="recipe-hero">
+    <div class="recipe-hero__media">
+      <img [ngSrc]="dish.photo?.url || dish.imageUrl || '/assets/default/meal.jpg'" [alt]="dish.title"
+        fill priority sizes="(max-width: 760px) 100vw, 56vw">
+      <div class="recipe-hero__actions">
+        <a class="recipe-hero__edit" *appIfAdminOrOwner="dish.createdBy" [routerLink]="['/recipes/upsert', dish.id]"
+          [attr.aria-label]="'recipes.actions.editRecipeTooltip' | t" [matTooltip]="'recipes.actions.editRecipeTooltip' | t">
           <mat-icon>edit</mat-icon>
-        </button>
+        </a>
+        <app-recipe-favorite [recipe]="dish" (likeToggleClicked)="likeToggleClicked.emit($event)"></app-recipe-favorite>
       </div>
     </div>
+
+    <div class="recipe-hero__copy">
+      @if (dish.category || dish.createdBy) {
+        <div class="recipe-hero__byline">
+          @if (dish.category) {
+            <a class="recipe-hero__category" routerLink="/recipes" [queryParams]="{ category: dish.category }">
+              <svg width="28" height="24" viewBox="0 0 28 24" fill="none" stroke="currentColor"
+                stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 22C6 16 11 12 17 9M9 15C6 11 7 6 10 3c3 5 1 10-1 12ZM9 15c5-2 10-1 13 2-5 3-10 2-13-2ZM16 10c1-5 5-7 10-8-1 5-5 9-10 8Z"/>
+              </svg>
+              {{ dish.category }}
+            </a>
+          }
+          @if (dish.createdBy) {
+            <span class="recipe-hero__author">
+              <span class="recipe-hero__avatar" aria-hidden="true">{{ dish.createdBy.charAt(0) }}</span>
+              <span>{{ 'recipes.labels.by' | t }} <strong>{{ dish.createdBy }}</strong></span>
+            </span>
+          }
+        </div>
+      }
+
+      <h1 id="recipe-title">{{ dish.title }}</h1>
+      @if (dish.description) {
+        <p>{{ dish.description }}</p>
+      }
+      @if (dish.tags.length) {
+        <nav class="recipe-hero__tags" [attr.aria-label]="'common.tags' | t">
+          @for (tag of dish.tags; track $index) {
+            <a routerLink="/recipes" [queryParams]="{ tag: tag }">{{ tag }}</a>
+          }
+        </nav>
+      }
+
+      <dl class="recipe-meta">
+        <div>
+          <dt><mat-icon>schedule</mat-icon>{{ 'recipes.labels.preparationTime' | t }}</dt>
+          <dd>{{ dish.preparationTime }} <span>min</span></dd>
+        </div>
+        <div>
+          <dt><mat-icon>local_fire_department</mat-icon>{{ 'recipes.labels.cookingTime' | t }}</dt>
+          <dd>{{ dish.cookingTime }} <span>min</span></dd>
+        </div>
+        <div>
+          <dt><mat-icon>restaurant</mat-icon>{{ 'recipes.labels.servings' | t }}</dt>
+          <dd>{{ dish.servings }}</dd>
+        </div>
+      </dl>
+    </div>
+  </header>
+
+  <div class="recipe-body">
+    <section class="ingredients" aria-labelledby="ingredients-title">
+      <h2 id="ingredients-title">{{ 'recipes.labels.ingredients' | t }}</h2>
+      <ul>
+        @for (ingredient of dish.ingredients; track $index) {
+          <li>
+            <label>
+              <input type="checkbox">
+              <span>{{ ingredient.name }}</span>
+              <span class="ingredients__amount">{{ ingredient.quantity }} {{ ingredient.unit }}</span>
+            </label>
+          </li>
+        }
+      </ul>
+    </section>
+    <section class="instructions" aria-labelledby="instructions-title">
+      <h2 id="instructions-title">{{ 'recipes.labels.instructions' | t }}</h2>
+      <ol>
+        @for (instruction of dish.instructions; track $index) {
+          <li>
+            <span class="instructions__number" aria-hidden="true">{{ $index + 1 }}</span>
+            <span>{{ instruction.trim() }}</span>
+          </li>
+        }
+      </ol>
+    </section>
   </div>
+</article>

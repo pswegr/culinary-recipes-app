@@ -1,36 +1,47 @@
-import { Component, Signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { BehaviorSubject, combineLatest, filter, map, share, switchMap, tap } from 'rxjs';
-import { RecipesService } from '../../shared/services/recipes.service';
-import { ThemeModeService } from 'src/app/shared/services/theme-mode.service';
+import { ViewportScroller } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
+import { ActivatedRoute } from '@angular/router';
+import { BehaviorSubject, catchError, distinctUntilChanged, map, of, startWith, switchMap, tap } from 'rxjs';
+import { RecipesService } from '../../shared/services/recipes.service';
 
 @Component({
-    selector: 'app-recipe',
-    templateUrl: './recipe.component.html',
-    styleUrls: ['./recipe.component.scss'],
-    standalone: false
+  selector: 'app-recipe',
+  templateUrl: './recipe.component.html',
+  styleUrls: ['./recipe.component.scss'],
+  standalone: false
 })
 export class RecipeComponent {
-  isDark: Signal<boolean> = this.themeModeService.isDark;
-  skeletonLines = Array.from({ length: 4 });
-  skeletonMeta = Array.from({ length: 3 });
-  refreshToken: BehaviorSubject<null> = new BehaviorSubject(null);
-  recipe$ = combineLatest([this.refreshToken, this.route.params]).pipe(
-    filter(p => p[1]['recipeId'] !== null),
-    map(p => p[1]['recipeId']),
-    switchMap(recipeId => this.recipesService.getRecipe(recipeId)),
-    tap(recipe => {
-      this.titleService.setTitle(`${recipe.title} - Netreci - Recipes with Passion / przepisy kulinarne`);
-      this.metaService.updateTag({ name: 'decription', content: `${recipe.title} - ${recipe.description} - Netreci - Recipes with Passion` })
-    })
-  ).pipe(share());
+  private readonly route = inject(ActivatedRoute);
+  private readonly recipesService = inject(RecipesService);
+  private readonly viewport = inject(ViewportScroller);
+  private readonly titleService = inject(Title);
+  private readonly metaService = inject(Meta);
+  private readonly refreshToken = new BehaviorSubject<void>(undefined);
 
-  constructor(private route: ActivatedRoute, private recipesService: RecipesService, private themeModeService: ThemeModeService, private titleService: Title, private metaService: Meta) { }
+  readonly detail$ = this.route.paramMap.pipe(
+    map(params => params.get('recipeId')!),
+    distinctUntilChanged(),
+    tap(() => this.viewport.scrollToPosition([0, 0])),
+    switchMap(recipeId => this.refreshToken.pipe(
+      switchMap(() => this.recipesService.getRecipe(recipeId).pipe(
+        tap(recipe => {
+          this.titleService.setTitle(`${recipe.title} - Netreci - Recipes with Passion / przepisy kulinarne`);
+          this.metaService.updateTag({ name: 'description', content: `${recipe.title} - ${recipe.description} - Netreci - Recipes with Passion` });
+        }),
+        map(recipe => ({ recipe })),
+        catchError(() => of({ recipe: null }))
+      )),
+      // Clear the previous dish on navigation, but keep the page in place when liking it.
+      startWith(null)
+    ))
+  );
+
+  retry() {
+    this.refreshToken.next();
+  }
 
   onLikeToggle(recipeId: string) {
-    this.recipesService.likeToggle(recipeId).subscribe(
-      x => this.refreshToken.next(null)
-    );
+    this.recipesService.likeToggle(recipeId).subscribe(() => this.refreshToken.next());
   }
 }

@@ -1,0 +1,13 @@
+@let label = (isLiked() ? 'recipes.actions.unlike' : 'recipes.actions.like') | t;
+<button class="favorite" type="button" *appIfAuth="true; else notAuthorized"
+  [class.is-liked]="isLiked()" [attr.aria-pressed]="isLiked()" [attr.aria-label]="label"
+  [matTooltip]="label" (click)="likeToggleClicked.emit(recipe().id)">
+  <mat-icon>{{ isLiked() ? 'favorite' : 'favorite_border' }}</mat-icon>
+  <span>{{ recipe().likedByUsers.length }}</span>
+</button>
+<ng-template #notAuthorized>
+  <a class="favorite" routerLink="/account/login" [attr.aria-label]="label" [matTooltip]="label">
+    <mat-icon>favorite_border</mat-icon>
+    <span>{{ recipe().likedByUsers.length }}</span>
+  </a>
+</ng-template>
