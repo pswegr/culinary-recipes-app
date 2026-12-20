@@ -3,16 +3,31 @@
   @if (titleKey === 'recipes.titles.recipes' && !category) {
     <section class="r-discovery" aria-labelledby="discovery-title">
       <div class="r-discovery__copy">
-        <div class="r-eyebrow">{{ 'recipes.discovery.eyebrow' | t }}</div>
-        <h1 id="discovery-title">{{ 'recipes.discovery.title' | t }} <span>{{ 'recipes.discovery.titleAccent' | t }}</span></h1>
+        <div class="r-eyebrow">
+          <svg width="28" height="24" viewBox="0 0 28 24" fill="none" stroke="currentColor"
+               stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 22C6 16 11 12 17 9M9 15C6 11 7 6 10 3c3 5 1 10-1 12ZM9 15c5-2 10-1 13 2-5 3-10 2-13-2ZM16 10c1-5 5-7 10-8-1 5-5 9-10 8Z"/>
+          </svg>
+          {{ 'recipes.discovery.eyebrow' | t }}
+        </div>
+        <h1 id="discovery-title">
+          {{ 'recipes.discovery.title' | t }}
+          <span>{{ 'recipes.discovery.titleAccent' | t }}</span>
+        </h1>
         <p>{{ 'recipes.discovery.subtitle' | t }}</p>
-        <a class="r-discovery__link" routerLink="/recipes/yours">
-          {{ 'toolbar.menu.yourRecipes' | t }}<mat-icon aria-hidden="true">arrow_forward</mat-icon>
-        </a>
+        <div class="r-discovery__actions">
+          <button type="button" (click)="exploreRecipes(collectionTitle)">
+            {{ 'recipes.discovery.explore' | t }}
+            <mat-icon aria-hidden="true">arrow_downward</mat-icon>
+          </button>
+          <a routerLink="/recipes/yours">
+            <mat-icon aria-hidden="true">menu_book</mat-icon>
+            {{ 'toolbar.menu.yourRecipes' | t }}
+          </a>
+        </div>
       </div>
-      <div class="r-discovery__visual">
-        <img src="/assets/default/meal.jpg" width="1200" height="800" fetchpriority="high" [alt]="'recipes.discovery.imageAlt' | t">
-      </div>
+      <img class="r-discovery__image" src="/assets/pappardelle.webp" width="1680" height="672"
+           fetchpriority="high" [alt]="'recipes.discovery.imageAlt' | t">
     </section>
   }
 
@@ -20,7 +35,7 @@
     <div class="r-collection-heading">
       <div>
         <span class="r-eyebrow">{{ 'recipes.discovery.collectionEyebrow' | t }}</span>
-        <h2 id="collection-title">{{ titleKey | t }}@if(category) {<span class="r-category"> / {{category}}</span>}</h2>
+        <h2 #collectionTitle id="collection-title" tabindex="-1">{{ titleKey | t }}@if(category) {<span class="r-category"> / {{category}}</span>}</h2>
       </div>
       <a class="r-add-recipe" routerLink="/recipes/upsert"><mat-icon aria-hidden="true">add</mat-icon>{{ 'recipes.discovery.addRecipe' | t }}</a>
     </div>

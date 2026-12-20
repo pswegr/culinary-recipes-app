@@ -84,6 +84,12 @@ export class RecipesListComponent {
   ) {
   }
 
+  exploreRecipes(heading: HTMLElement) {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth' });
+  }
+
   chipsChanged(event: MatChipListboxChange) {
     this.chosenTags.next(event.value);
     this.updateQueryParams({ tag: event.value.length ? event.value : null});
