@@ -3,9 +3,13 @@
     class="m-widget"
     [class.m-mobile]="isSmallScreen()"
     [class.m-pinned]="messagingService.widgetPinned() || isSmallScreen()"
+    [style.top.px]="mobileViewport()?.offsetTop"
+    [style.left.px]="mobileViewport()?.offsetLeft"
+    [style.height.px]="mobileViewport()?.height"
+    [style.width.px]="mobileViewport()?.width"
     cdkDrag
     [cdkDragDisabled]="messagingService.widgetPinned() || isSmallScreen()"
-    [cdkDragFreeDragPosition]="messagingService.widgetPosition()"
+    [cdkDragFreeDragPosition]="isSmallScreen() ? { x: 0, y: 0 } : messagingService.widgetPosition()"
     (cdkDragEnded)="onDragEnded($event)">
 
     <header class="m-header" cdkDragHandle>
@@ -112,18 +116,21 @@
             } @else if (messagingService.activeMessages().length === 0) {
               <div class="m-placeholder">{{ 'messenger.noMessagesInConversation' | t }}</div>
             } @else {
-              <article
-                class="m-message"
-                *ngFor="let message of messagingService.activeMessages(); trackBy: trackByMessage"
-                [class.m-message--mine]="isMine(message.senderUserId)">
-                <p>{{ message.content }}</p>
-                <time>{{ message.sentAt | date : 'shortTime' }}</time>
-              </article>
+              <div class="m-message-list">
+                <article
+                  class="m-message"
+                  *ngFor="let message of messagingService.activeMessages(); trackBy: trackByMessage"
+                  [class.m-message--mine]="isMine(message.senderUserId)">
+                  <p>{{ message.content }}</p>
+                  <time>{{ message.sentAt | date : 'shortTime' }}</time>
+                </article>
+              </div>
             }
           </div>
 
           <div class="m-compose">
             <textarea
+              #messageInput
               rows="2"
               [value]="messagingService.messageDraft()"
               (input)="onMessageInput($event)"
@@ -132,6 +139,7 @@
             <button
               mat-flat-button
               class="recipe-mat-btn-tertiary"
+              (pointerdown)="keepComposerFocused($event, messageInput)"
               (click)="sendMessage()"
               [disabled]="!canSend()">
               {{ 'common.send' | t }}

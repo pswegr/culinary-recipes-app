@@ -25,10 +25,14 @@
 }
 
 .m-widget.m-mobile {
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   border-radius: 0;
+  container: messenger / size;
+  overscroll-behavior: contain;
 }
 
 .m-header {
@@ -197,6 +201,9 @@
 .m-messages {
   padding: 0.8rem;
   overflow: auto;
+}
+
+.m-message-list {
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
@@ -309,14 +316,14 @@
   justify-content: flex-end;
 }
 
-@media (max-width: 900px) {
+.m-mobile {
   .m-header {
     cursor: default;
   }
 
   .m-body {
-    grid-template-columns: 1fr;
-    grid-template-rows: minmax(190px, auto) 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: fit-content(40%) minmax(0, 1fr);
   }
 
   .m-sidebar {
@@ -324,14 +331,73 @@
     border-bottom: 1px solid var(--r-border);
   }
 
+  .m-chat {
+    grid-row: 2;
+    grid-template-rows: minmax(0, 1fr) auto;
+    overflow: auto;
+  }
+
+  .m-sidebar,
+  .m-messages {
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+  }
+
+  // Anchor the scroll area at the bottom while keeping the list in chronological order.
+  .m-messages {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .m-recipient__controls,
   .m-compose {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .m-recipient__controls input,
+  .m-compose textarea {
+    min-width: 0;
+    font-size: 16px;
   }
 
   .m-compose button {
-    width: 100%;
+    min-height: 44px;
+  }
+}
+
+@container messenger (max-height: 500px) {
+  .m-header {
+    padding-block: 0;
   }
 
+  .m-status:not(.m-status--warning),
+  .m-body:has(.m-compose textarea:focus) .m-sidebar {
+    display: none;
+  }
+}
+
+@container messenger (max-height: 240px) {
+  .m-messages {
+    padding-block: 0.25rem;
+  }
+
+  .m-message {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.6rem;
+    padding-block: 0.2rem;
+  }
+
+  .m-compose {
+    padding-block: 0.3rem;
+  }
+
+  .m-compose textarea {
+    height: 44px;
+  }
+}
+
+@media (max-width: 900px) {
   .m-alert-stack {
     right: 0.6rem;
     left: 0.6rem;

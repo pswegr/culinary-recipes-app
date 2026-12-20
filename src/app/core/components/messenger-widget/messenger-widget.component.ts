@@ -1,5 +1,5 @@
 import { CdkDragEnd } from '@angular/cdk/drag-drop';
-import { Component, HostListener, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, computed, effect, inject, signal } from '@angular/core';
 import { ConversationModel, MessageAlertModel, MessageRequestModel } from 'src/app/shared/models/messaging.model';
 import { AccountService } from 'src/app/shared/services/account.service';
 import { MessagingService } from 'src/app/shared/services/messaging.service';
@@ -31,6 +31,31 @@ export class MessengerWidgetComponent {
   });
 
   readonly isSmallScreen = signal<boolean>(this.detectSmallScreen());
+  readonly mobileViewport = signal<Pick<VisualViewport, 'height' | 'width' | 'offsetTop' | 'offsetLeft'> | null>(null);
+
+  constructor() {
+    effect((onCleanup) => {
+      const viewport = window.visualViewport;
+      if (!this.isSmallScreen() || !this.messagingService.widgetOpen() || !viewport) {
+        return;
+      }
+
+      // The keyboard can both shrink and pan the visible area without resizing the window.
+      const syncViewport = () => {
+        const { height, width, offsetTop, offsetLeft } = viewport;
+        this.mobileViewport.set({ height, width, offsetTop, offsetLeft });
+      };
+
+      syncViewport();
+      viewport.addEventListener('resize', syncViewport);
+      viewport.addEventListener('scroll', syncViewport);
+      onCleanup(() => {
+        viewport.removeEventListener('resize', syncViewport);
+        viewport.removeEventListener('scroll', syncViewport);
+        this.mobileViewport.set(null);
+      });
+    });
+  }
 
   @HostListener('window:resize')
   onResize(): void {
@@ -50,6 +75,12 @@ export class MessengerWidgetComponent {
   onMessageInput(event: Event): void {
     const value = (event.target as HTMLTextAreaElement).value;
     this.messagingService.messageDraft.set(value);
+  }
+
+  keepComposerFocused(event: PointerEvent, textarea: HTMLTextAreaElement): void {
+    if (this.isSmallScreen() && textarea.matches(':focus')) {
+      event.preventDefault();
+    }
   }
 
   onDragEnded(event: CdkDragEnd): void {
@@ -127,6 +158,7 @@ export class MessengerWidgetComponent {
   }
 
   private detectSmallScreen(): boolean {
-    return window.matchMedia('(max-width: 900px)').matches;
+    // Wide phones in landscape can exceed the normal mobile breakpoint.
+    return window.matchMedia('(max-width: 900px), (pointer: coarse) and (max-height: 500px)').matches;
   }
 }
