@@ -1,28 +1,54 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
 import { AppComponent } from './app.component';
+import { CoreModule } from './core/core.module';
+import { ThemeModeService } from './shared/services/theme-mode.service';
+import { SharedModule } from './shared/shared.module';
 
 describe('AppComponent', () => {
-  beforeEach(() => TestBed.configureTestingModule({
-    imports: [RouterTestingModule],
-    declarations: [AppComponent]
-  }));
+  const themeColor = document.createElement('meta');
+  themeColor.name = 'theme-color';
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
+  beforeEach(() => {
+    spyOn(Storage.prototype, 'getItem').and.returnValue(null);
+    spyOn(Storage.prototype, 'setItem');
+    document.head.appendChild(themeColor);
+    TestBed.configureTestingModule({
+      declarations: [AppComponent],
+      imports: [CoreModule, SharedModule, NoopAnimationsModule],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+    });
   });
 
-  it(`should have as title 'culinary-recipes-app'`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
+  afterEach(() => {
+    themeColor.remove();
+    document.documentElement.classList.remove('theme-dark', 'theme-light');
+    document.body.classList.remove('theme-dark', 'theme-light');
   });
 
-  it('should render title', () => {
+  it('keeps the document, overlays and browser color in sync with the resolved theme', () => {
     const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.content span')?.textContent).toContain('culinary-recipes-app app is running!');
+    const theme = TestBed.inject(ThemeModeService);
+    const overlay = TestBed.inject(OverlayContainer).getContainerElement();
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+    function expectTheme(dark: boolean): void {
+      fixture.detectChanges();
+      for (const host of [document.documentElement, document.body, overlay]) {
+        expect(host.classList.contains('theme-dark')).toBe(dark);
+        expect(host.classList.contains('theme-light')).toBe(!dark);
+      }
+      expect(themeColor.content).toBe(dark ? '#171c19' : '#f8f7f3');
+    }
+
+    expectTheme(systemDark);
+    theme.setMode(systemDark ? 'light' : 'dark');
+    expectTheme(!systemDark);
+    theme.setMode('system');
+    expectTheme(systemDark);
   });
 });

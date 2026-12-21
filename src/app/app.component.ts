@@ -1,5 +1,4 @@
-
-import { Component, Inject, OnInit, Renderer2, DOCUMENT } from '@angular/core';
+import { Component, DOCUMENT, Inject, effect } from '@angular/core';
 import { ThemeModeService } from './shared/services/theme-mode.service';
 import { OverlayContainer } from '@angular/cdk/overlay';
 
@@ -9,40 +8,27 @@ import { OverlayContainer } from '@angular/cdk/overlay';
     styleUrls: ['./app.component.scss'],
     standalone: false
 })
-export class AppComponent implements OnInit {
-  private readonly themeClasses = ['theme-dark', 'theme-light'];
+export class AppComponent {
   private readonly themeColors = {
     dark: '#171c19',
     light: '#f8f7f3'
   };
 
-  constructor(@Inject(DOCUMENT) private document: Document, private renderer: Renderer2, private themeModeService : ThemeModeService, private overlay: OverlayContainer) {}
-
-  ngOnInit(): void {
-    this.applyTheme(this.themeModeService.isDark());
+  constructor(
+    @Inject(DOCUMENT) private readonly document: Document,
+    private readonly overlay: OverlayContainer,
+    themeModeService: ThemeModeService
+  ) {
+    effect(() => this.applyTheme(themeModeService.isDark()));
   }
 
-  switchMode(isDarkMode: boolean){
-    this.applyTheme(isDarkMode);
-  }
-
-  private applyTheme(isDarkMode: boolean) {
-    const hostClass = isDarkMode ? 'theme-dark' : 'theme-light';
+  private applyTheme(isDarkMode: boolean): void {
     const themeColor = isDarkMode ? this.themeColors.dark : this.themeColors.light;
 
-    [this.document.documentElement, this.document.body].forEach((host) => {
-      this.themeClasses.forEach((themeClass) => {
-        this.renderer.removeClass(host, themeClass);
-      });
-      this.renderer.addClass(host, hostClass);
-    });
+    for (const host of [this.document.documentElement, this.document.body, this.overlay.getContainerElement()]) {
+      host.classList.toggle('theme-dark', isDarkMode);
+      host.classList.toggle('theme-light', !isDarkMode);
+    }
     this.document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute('content', themeColor);
-    this.themeModeService.isDark.set(isDarkMode);
-
-    const overlayContainer = this.overlay.getContainerElement();
-    this.themeClasses.forEach((themeClass) => {
-      overlayContainer.classList.remove(themeClass);
-    });
-    overlayContainer.classList.add(hostClass);
   }
 }

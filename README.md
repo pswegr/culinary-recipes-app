@@ -9,7 +9,7 @@ Modern Angular app for discovering, creating, and managing recipes. Built with a
 - Create, edit, and manage your own recipes
 - Favorite recipes and keep a personal collection
 - Responsive layout for desktop, tablet, and mobile
-- Light and dark modes with custom theming
+- The theme follows your system by default. Choose System, Light, or Dark in the toolbar to save a preference for this browser.
 
 ## Tech Stack
 - Angular 20

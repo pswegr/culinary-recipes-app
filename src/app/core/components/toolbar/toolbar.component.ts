@@ -1,6 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, EventEmitter, HostBinding, HostListener, OnInit, Output, inject } from '@angular/core';
-import { MatSlideToggleChange } from '@angular/material/slide-toggle';
+import { Component, HostBinding, HostListener, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { shareReplay } from 'rxjs';
 import { NotificationModel } from 'src/app/shared/models/notification.model';
@@ -9,6 +8,7 @@ import { MessagingService } from 'src/app/shared/services/messaging.service';
 import { NotificationService } from 'src/app/shared/services/notification.service';
 import { RecipesService } from 'src/app/shared/services/recipes.service';
 import { I18nService } from 'src/app/shared/services/i18n.service';
+import { THEME_MODES, ThemeModeService } from 'src/app/shared/services/theme-mode.service';
 
 @Component({
     selector: 'app-toolbar',
@@ -17,8 +17,6 @@ import { I18nService } from 'src/app/shared/services/i18n.service';
     standalone: false
 })
 export class ToolbarComponent implements OnInit {
-  @Output() readonly darkModeSwitched = new EventEmitter<boolean>();
-
   @HostBinding('class.r-scrolled') isScrolled = false;
 
   private readonly document = inject(DOCUMENT);
@@ -29,10 +27,12 @@ export class ToolbarComponent implements OnInit {
   readonly notificationService = inject(NotificationService);
   readonly messagingService = inject(MessagingService);
   readonly i18nService = inject(I18nService);
+  readonly theme = inject(ThemeModeService);
 
   readonly categories$ = this.recipesService.getCategories().pipe(shareReplay(1));
   readonly languageOptions = this.i18nService.supportedLanguages;
-  isDarkMode = false;
+  readonly themeModes = THEME_MODES;
+  readonly themeIcons = { system: 'brightness_auto', light: 'light_mode', dark: 'dark_mode' };
   isMobileActionsMenuOpen = false;
 
   ngOnInit(): void {
@@ -42,16 +42,6 @@ export class ToolbarComponent implements OnInit {
   @HostListener('window:scroll')
   onWindowScroll(): void {
     this.updateScrolledState();
-  }
-
-  onDarkModeSwithed({ checked }: MatSlideToggleChange): void {
-    this.isDarkMode = checked;
-    this.darkModeSwitched.emit(checked);
-  }
-
-  toggleDarkMode(): void {
-    this.isDarkMode = !this.isDarkMode;
-    this.darkModeSwitched.emit(this.isDarkMode);
   }
 
   navigateToCategory(category: string): void {
