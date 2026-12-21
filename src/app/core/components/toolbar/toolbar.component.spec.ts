@@ -1,9 +1,11 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatMenuHarness } from '@angular/material/menu/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
+import { NotificationType } from 'src/app/shared/models/notification.model';
 import { AccountService } from 'src/app/shared/services/account.service';
 import { I18nService } from 'src/app/shared/services/i18n.service';
 import { MessagingService } from 'src/app/shared/services/messaging.service';
@@ -25,9 +27,12 @@ describe('ToolbarComponent', () => {
       imports: [SharedModule, NoopAnimationsModule],
       providers: [
         provideRouter([]),
-        { provide: AccountService, useValue: { currentUser: () => null } },
-        { provide: MessagingService, useValue: {} },
-        { provide: NotificationService, useValue: { unreadCount: () => 0, isLoading: () => false, notifications: () => [] } },
+        { provide: AccountService, useValue: { currentUser: signal(null), roles: () => [] } },
+        { provide: MessagingService, useValue: { formatNotificationLabel: () => 'New message' } },
+        {
+          provide: NotificationService,
+          useValue: { unreadCount: () => 0, isLoading: () => false, notifications: signal([]), loadNotifications: () => {} }
+        },
         { provide: RecipesService, useValue: { getCategories: () => of([]) } }
       ]
     });
@@ -39,6 +44,24 @@ describe('ToolbarComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('omits repeated notification titles while keeping distinct previews and the details fallback', async () => {
+    component.accountService.currentUser.set({ userId: '1', nick: 'reader', email: '', token: '' });
+    component.notificationService.notifications.set([
+      { id: '1', type: NotificationType.Message, isRead: true, message: 'New message' },
+      { id: '2', type: NotificationType.Message, isRead: false, message: 'Recipe shared' },
+      { id: '3', type: NotificationType.Message, isRead: true }
+    ]);
+    fixture.detectChanges();
+
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const menu = await loader.getHarness(MatMenuHarness.with({ selector: '[aria-label="Notifications"]' }));
+    await menu.open();
+    const [repeated, distinct, missing] = await menu.getItems({ selector: '.r-notification-item' });
+    expect(await repeated.getText()).toBe('New message');
+    expect(await distinct.getText()).toContain('Recipe shared');
+    expect(await missing.getText()).toContain('Open details');
   });
 
   it('shares the selected theme between desktop and mobile menus', async () => {

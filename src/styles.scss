@@ -394,6 +394,25 @@ p {
   margin: 0.1rem 0.2rem;
 }
 
+.mat-mdc-menu-panel.r-notifications-menu {
+  width: min(22.5rem, 100vw - 2rem);
+  max-width: 100%;
+  max-height: min(36rem, 75dvh);
+  overscroll-behavior: contain;
+  scroll-padding-bottom: 48px;
+  border-radius: var(--r-radius-md);
+  background-color: var(--r-surface);
+  box-shadow: var(--r-shadow-medium);
+
+  .mat-mdc-menu-content {
+    padding: 0;
+  }
+
+  @media screen and (max-width: 600px) {
+    margin-inline: 1rem;
+  }
+}
+
 .mat-mdc-card,
 .mat-mdc-dialog-container,
 .mat-mdc-snack-bar-container {

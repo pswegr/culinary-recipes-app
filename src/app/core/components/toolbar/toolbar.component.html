@@ -68,6 +68,7 @@
       matBadgeColor="warn"
       matBadgeSize="small"
       [matTooltip]="'toolbar.notifications' | t"
+      [attr.aria-label]="'toolbar.notifications' | t"
       (menuOpened)="loadNotifications()">
       <mat-icon>notifications</mat-icon>
     </button>
@@ -102,7 +103,7 @@
     </button>
   </div>
 
-  <mat-menu #notificationsMenu="matMenu" class="r-notifications-menu">
+  <mat-menu #notificationsMenu="matMenu" class="r-notifications-menu" [aria-label]="'toolbar.notifications' | t">
     @if (notificationService.isLoading()) {
       <div class="r-notification-status">{{ 'toolbar.notificationsLoading' | t }}</div>
     } @else if (notificationService.notifications().length === 0) {
@@ -111,13 +112,19 @@
       <button
         mat-menu-item
         class="r-notification-item"
+        [class.r-notification-item--unread]="!notification.isRead"
         *ngFor="let notification of notificationService.notifications(); trackBy: trackByNotification"
         (click)="openNotification(notification)">
-      <div class="r-notification-item__content">
-          <div class="r-notification-item__title">{{ notificationLabel(notification) }}</div>
-          <div class="r-notification-item__message">{{ notification.message || ('toolbar.notificationsOpenDetails' | t) }}</div>
-          <small>{{ notification.createdAt | date : 'short' }}</small>
-        </div>
+        @let title = notificationLabel(notification);
+        <span class="r-notification-item__content">
+          <span class="r-notification-item__title">{{ title }}</span>
+          @if (notification.message !== title) {
+            <span>{{ notification.message || ('toolbar.notificationsOpenDetails' | t) }}</span>
+          }
+          @if (notification.createdAt) {
+            <time [attr.datetime]="notification.createdAt">{{ notification.createdAt | date : 'short' }}</time>
+          }
+        </span>
         <mat-icon
           class="r-notification-unread"
           *ngIf="!notification.isRead"
@@ -126,7 +133,7 @@
         </mat-icon>
       </button>
     }
-    <button mat-menu-item (click)="openMessenger()">
+    <button mat-menu-item class="r-notification-messenger" (click)="openMessenger()">
       <mat-icon>chat</mat-icon>
       {{ 'toolbar.openMessenger' | t }}
     </button>
