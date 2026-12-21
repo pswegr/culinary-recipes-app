@@ -28,13 +28,13 @@
 
   h1 {
     margin: 0 0 16px;
-    font-family: inherit;
-    font-size: max(1.75rem, 4.65cqi);
-    font-weight: 650;
+    font-family: 'Caveat', cursive;
+    font-size: max(2rem, 5.5cqi);
+    font-weight: 700;
     line-height: 1.08;
-    letter-spacing: -.055em;
+    letter-spacing: normal;
 
-    span { color: var(--r-brand); font-weight: 500; white-space: nowrap; }
+    span { color: var(--r-brand); white-space: nowrap; }
   }
 
   p {
@@ -151,7 +151,7 @@
 
     &__copy { width: 100%; padding: min(63cqi, 350px) 14px 32px; }
     &__actions { justify-content: center; }
-    h1 { font-size: clamp(1.625rem, 9.5cqi, 2.75rem); margin-bottom: 12px; }
+    h1 { font-size: clamp(1.875rem, 11cqi, 3.25rem); margin-bottom: 12px; }
     &__image {
       width: 100%;
       height: min(67cqi, 375px);
