@@ -52,12 +52,33 @@
   transition: color 180ms ease;
 }
 
-.social-links a:hover { color: var(--r-brand); }
+.social-links a:hover,
+.social-links a:focus-visible { color: var(--r-brand); }
 .instagram-link svg { width: 18px; height: 18px; }
 .footer-policy { white-space: nowrap; }
+
+.portfolio-link {
+  gap: 6px;
+  font-weight: 600;
+
+  &::before {
+    content: '';
+    width: 28px;
+    height: 28px;
+    background-color: currentColor;
+    mask: url('/assets/logo/pswegr.png') center / contain no-repeat;
+  }
+}
 
 @media (max-width: 700px) {
   .footer { margin-top: 40px; }
   .footer-content { flex-wrap: wrap; gap: 18px; padding: 24px 20px; }
   .footer-text { order: 3; width: 100%; }
+}
+
+@media (max-width: 480px) {
+  .footer-content,
+  .footer-text,
+  .social-links { justify-content: center; }
+  .social-links { flex-wrap: wrap; margin-left: 0; gap: 16px; }
 }
